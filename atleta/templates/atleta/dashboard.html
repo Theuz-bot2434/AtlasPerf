@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'novo_treino' %}" class="btn btn-primary">➕ Novo Treino</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card cyan">
+        <div class="stat-label">Total de Treinos</div>
+        <div class="stat-value cyan">{{ total_treinos }}<span class="stat-unit">sess.</span></div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-label">Horas Totais</div>
+        <div class="stat-value green">{{ total_horas }}<span class="stat-unit">h</span></div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-label">Esportes Praticados</div>
+        <div class="stat-value purple">{{ esportes_unicos }}</div>
+    </div>
+</div>
+
+{% if total_treinos == 0 %}
+<div class="card" style="text-align:center; padding: 60px 24px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🏃</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-size: 24px; margin-bottom: 8px;">Nenhum treino registrado ainda</div>
+    <div style="color: var(--text-muted); margin-bottom: 24px;">Registre seu primeiro treino para ver os gráficos aqui.</div>
+    <a href="{% url 'novo_treino' %}" class="btn btn-primary">➕ Registrar Primeiro Treino</a>
+</div>
+{% else %}
+
+<!-- Charts Row 1 -->
+<div class="grid-2" style="margin-bottom: 20px;">
+    <div class="card">
+        <div class="card-title">Minutos por Esporte</div>
+        <canvas id="chartEsporte" height="200"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-title">Volume por Mês (min)</div>
+        <canvas id="chartMeses" height="200"></canvas>
+    </div>
+</div>
+
+<!-- Charts Row 2 + Recent -->
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">Distribuição por Intensidade</div>
+        <canvas id="chartIntensidade" height="200"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-title">Últimos Treinos</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Esporte</th>
+                    <th>Duração</th>
+                    <th>Intensidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in ultimos_treinos %}
+                <tr style="cursor:pointer;" onclick="window.location='{% url 'detalhe_treino' t.pk %}'">
+                    <td>{{ t.data|date:"d/m/y" }}</td>
+                    <td>{{ t.get_esporte_display }}</td>
+                    <td>{{ t.duracao_min }}min</td>
+                    <td><span class="badge badge-{{ t.intensidade }}">{{ t.get_intensidade_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="color:var(--text-muted);">Nenhum treino</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cfg = {
+        color: 'rgba(232,236,244,0.7)',
+        grid: 'rgba(31,35,48,1)',
+    };
+
+    const esporteLabels = {{ esporte_labels|safe }};
+    const esporteData = {{ esporte_data|safe }};
+    const mesesLabels = {{ meses_labels|safe }};
+    const mesesData = {{ meses_data|safe }};
+    const intensidadeLabels = {{ intensidade_labels|safe }};
+    const intensidadeData = {{ intensidade_data|safe }};
+
+    if (document.getElementById('chartEsporte')) {
+        new Chart(document.getElementById('chartEsporte'), {
+            type: 'doughnut',
+            data: {
+                labels: esporteLabels,
+                datasets: [{
+                    data: esporteData,
+                    backgroundColor: ['#00e5ff','#ff3d6b','#00f5a0','#fbbf24','#7c3aed','#f97316','#06b6d4','#84cc16'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: cfg.color, font: { family: 'DM Sans' } } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('chartMeses'), {
+            type: 'bar',
+            data: {
+                labels: mesesLabels,
+                datasets: [{
+                    label: 'Minutos',
+                    data: mesesData,
+                    backgroundColor: 'rgba(0,229,255,0.3)',
+                    borderColor: '#00e5ff',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: cfg.color }, grid: { color: cfg.grid } },
+                    y: { ticks: { color: cfg.color }, grid: { color: cfg.grid } },
+                }
+            }
+        });
+
+        new Chart(document.getElementById('chartIntensidade'), {
+            type: 'polarArea',
+            data: {
+                labels: intensidadeLabels,
+                datasets: [{
+                    data: intensidadeData,
+                    backgroundColor: ['rgba(0,245,160,0.4)','rgba(251,191,36,0.4)','rgba(255,61,107,0.4)','rgba(124,58,237,0.4)'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: cfg.color } }
+                },
+                scales: {
+                    r: { ticks: { color: cfg.color, backdropColor: 'transparent' }, grid: { color: cfg.grid } }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

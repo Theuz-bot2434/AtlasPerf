@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Histórico{% endblock %}
+{% block page_title %}Histórico & Relatórios{% endblock %}
+
+{% block content %}
+<!-- Stats gerais -->
+<div class="stats-grid" style="margin-bottom:28px;">
+    <div class="stat-card cyan">
+        <div class="stat-label">Total de Treinos</div>
+        <div class="stat-value cyan">{{ stats.total_treinos }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-label">Total de Horas</div>
+        <div class="stat-value green">{{ stats.total_horas }}<span class="stat-unit">h</span></div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-label">Média por Sessão</div>
+        <div class="stat-value red">{{ stats.media_duracao }}<span class="stat-unit">min</span></div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-label">Esportes</div>
+        <div class="stat-value purple">{{ stats.esportes }}</div>
+    </div>
+</div>
+
+<!-- Evolução de Métricas -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Evolução de Métricas</div>
+
+    <div id="metrica-selector" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <!-- JS vai popular -->
+        <div style="color:var(--text-muted); font-size:13px;" id="no-metrics-msg">Carregando métricas...</div>
+    </div>
+
+    <canvas id="chartEvolucao" height="100"></canvas>
+</div>
+
+<!-- Tabela completa -->
+<div class="card">
+    <div class="card-title">Todos os Treinos</div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Esporte</th>
+                <th>Duração</th>
+                <th>Intensidade</th>
+                <th>Observações</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in treinos %}
+            <tr>
+                <td>{{ t.data|date:"d/m/Y" }}</td>
+                <td>{{ t.get_esporte_display }}</td>
+                <td>{{ t.duracao_min }} min</td>
+                <td><span class="badge badge-{{ t.intensidade }}">{{ t.get_intensidade_display }}</span></td>
+                <td style="color:var(--text-muted); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    {{ t.observacoes|default:"—" }}
+                </td>
+                <td><a href="{% url 'detalhe_treino' t.pk %}" style="color:var(--accent); font-size:13px;">Ver →</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">Nenhum treino registrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<script>
+const dadosMetricas = {{ dados_metricas|safe }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const selector = document.getElementById('metrica-selector');
+    const noMsg = document.getElementById('no-metrics-msg');
+    const nomes = Object.keys(dadosMetricas);
+
+    let chartEvolucao = null;
+    const colors = ['#00e5ff','#ff3d6b','#00f5a0','#fbbf24','#7c3aed'];
+
+    if (nomes.length === 0) {
+        noMsg.textContent = 'Nenhuma métrica registrada ainda.';
+        return;
+    }
+
+    noMsg.remove();
+
+    nomes.forEach((nome, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-ghost';
+        btn.textContent = nome;
+        btn.dataset.nome = nome;
+        btn.style.fontSize = '12px';
+        btn.style.padding = '6px 12px';
+        btn.addEventListener('click', () => renderChart(nome, colors[i % colors.length], btn));
+        selector.appendChild(btn);
+    });
+
+    function renderChart(nome, color, activeBtn) {
+        document.querySelectorAll('#metrica-selector .btn').forEach(b => {
+            b.style.borderColor = '';
+            b.style.color = '';
+        });
+        activeBtn.style.borderColor = color;
+        activeBtn.style.color = color;
+
+        const dados = dadosMetricas[nome];
+        const labels = dados.map(d => d.data);
+        const valores = dados.map(d => d.valor);
+        const unidade = dados[0]?.unidade || '';
+
+        if (chartEvolucao) chartEvolucao.destroy();
+
+        chartEvolucao = new Chart(document.getElementById('chartEvolucao'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: `${nome} (${unidade})`,
+                    data: valores,
+                    borderColor: color,
+                    backgroundColor: color + '22',
+                    borderWidth: 2,
+                    pointBackgroundColor: color,
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.3,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: 'rgba(232,236,244,0.7)' } }
+                },
+                scales: {
+                    x: { ticks: { color: 'rgba(232,236,244,0.7)' }, grid: { color: '#1f2330' } },
+                    y: { ticks: { color: 'rgba(232,236,244,0.7)' }, grid: { color: '#1f2330' } },
+                }
+            }
+        });
+    }
+
+    // Renderiza o primeiro automaticamente
+    const firstBtn = selector.querySelector('.btn');
+    if (firstBtn) firstBtn.click();
+});
+</script>
+{% endblock %}

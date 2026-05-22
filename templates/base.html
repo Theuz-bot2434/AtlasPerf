@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AtlasPerf{% endblock %} — AtlasPerf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --bg2: #111318;
+            --bg3: #181b22;
+            --border: #1f2330;
+            --accent: #00e5ff;
+            --accent2: #ff3d6b;
+            --accent3: #7c3aed;
+            --text: #e8ecf4;
+            --text-muted: #6b7280;
+            --green: #00f5a0;
+            --yellow: #fbbf24;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 230px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-text {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text);
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .nav {
+            padding: 20px 12px;
+            flex: 1;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 12px;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+        }
+
+        .nav a:hover, .nav a.active {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .nav a.active {
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+            padding-left: 10px;
+        }
+
+        .nav-icon { font-size: 18px; }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 230px;
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .page-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.15s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-primary:hover { background: #00c4db; }
+
+        .btn-danger {
+            background: var(--accent2);
+            color: #fff;
+        }
+
+        .btn-danger:hover { opacity: 0.85; }
+
+        .btn-ghost {
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        .content {
+            padding: 32px;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* STAT CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+        }
+
+        .stat-card.cyan::before { background: var(--accent); }
+        .stat-card.red::before { background: var(--accent2); }
+        .stat-card.green::before { background: var(--green); }
+        .stat-card.purple::before { background: var(--accent3); }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-value.cyan { color: var(--accent); }
+        .stat-value.red { color: var(--accent2); }
+        .stat-value.green { color: var(--green); }
+        .stat-value.purple { color: var(--accent3); }
+
+        .stat-unit {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* GRID LAYOUTS */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        /* TABLE */
+        .table { width: 100%; border-collapse: collapse; }
+        .table th {
+            text-align: left;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 12px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .table tr:last-child td { border-bottom: none; }
+        .table tr:hover td { background: var(--bg3); }
+
+        /* BADGE */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-leve { background: rgba(0,245,160,0.15); color: var(--green); }
+        .badge-moderada { background: rgba(251,191,36,0.15); color: var(--yellow); }
+        .badge-intensa { background: rgba(255,61,107,0.15); color: var(--accent2); }
+        .badge-maxima { background: rgba(124,58,237,0.2); color: #a78bfa; }
+
+        /* FORM */
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .form-input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.15s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        select.form-input option { background: var(--bg3); }
+
+        /* MESSAGES */
+        .messages { margin-bottom: 20px; }
+        .msg {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .msg-success { background: rgba(0,245,160,0.1); border: 1px solid rgba(0,245,160,0.3); color: var(--green); }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar { width: 60px; }
+            .logo-text, .logo-sub, .nav-label, .nav a span { display: none; }
+            .main { margin-left: 60px; }
+            .nav a { justify-content: center; padding: 12px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .content { padding: 16px; }
+            .topbar { padding: 12px 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-text">Atlas<span>Perf</span></div>
+            <div class="logo-sub">Performance Tracker</div>
+        </div>
+        <nav class="nav">
+            <div class="nav-label">Principal</div>
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'lista_treinos' %}" class="{% if 'treino' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">🏋️</span>
+                <span>Treinos</span>
+            </a>
+            <a href="{% url 'historico' %}" class="{% if request.resolver_match.url_name == 'historico' %}active{% endif %}">
+                <span class="nav-icon">📈</span>
+                <span>Histórico</span>
+            </a>
+            <div class="nav-label">Ações</div>
+            <a href="{% url 'novo_treino' %}">
+                <span class="nav-icon">➕</span>
+                <span>Novo Treino</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <span>AtlasPerf v1.0</span>
+        </div>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div>{% block topbar_actions %}{% endblock %}</div>
+        </div>
+
+        <div class="content">
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="msg msg-success">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</body>
+</html>

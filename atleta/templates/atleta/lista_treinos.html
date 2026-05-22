@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Treinos{% endblock %}
+{% block page_title %}Treinos{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'novo_treino' %}" class="btn btn-primary">➕ Novo Treino</a>
+{% endblock %}
+
+{% block content %}
+<!-- Filtro -->
+<div class="card" style="margin-bottom: 20px;">
+    <form method="get" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+        <div class="form-group" style="margin:0; flex:1; min-width:180px;">
+            <label class="form-label">Filtrar por Esporte</label>
+            <select name="esporte" class="form-input" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                {% for val, label in esportes %}
+                <option value="{{ val }}" {% if esporte_filtro == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if esporte_filtro %}
+        <a href="{% url 'lista_treinos' %}" class="btn btn-ghost">✕ Limpar</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Esporte</th>
+                <th>Duração</th>
+                <th>Intensidade</th>
+                <th>Métricas</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in treinos %}
+            <tr>
+                <td style="font-weight:500;">{{ t.data|date:"d/m/Y" }}</td>
+                <td>{{ t.get_esporte_display }}</td>
+                <td>{{ t.duracao_min }} min</td>
+                <td><span class="badge badge-{{ t.intensidade }}">{{ t.get_intensidade_display }}</span></td>
+                <td style="color:var(--text-muted);">{{ t.metricas.count }} métrica(s)</td>
+                <td>
+                    <div style="display:flex; gap:6px;">
+                        <a href="{% url 'detalhe_treino' t.pk %}" class="btn btn-ghost" style="padding:5px 10px; font-size:12px;">👁 Ver</a>
+                        <a href="{% url 'editar_treino' t.pk %}" class="btn btn-ghost" style="padding:5px 10px; font-size:12px;">✏️ Editar</a>
+                        <a href="{% url 'deletar_treino' t.pk %}" class="btn btn-danger" style="padding:5px 10px; font-size:12px;">🗑</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    Nenhum treino encontrado. <a href="{% url 'novo_treino' %}" style="color:var(--accent);">Registrar agora →</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

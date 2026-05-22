@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class AtletaConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'atleta'
+    verbose_name = 'Monitoramento de Performance'

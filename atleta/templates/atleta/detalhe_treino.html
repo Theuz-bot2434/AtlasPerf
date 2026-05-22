@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Detalhe do Treino{% endblock %}
+{% block page_title %}Detalhe do Treino{% endblock %}
+
+{% block topbar_actions %}
+<div style="display:flex; gap:8px;">
+    <a href="{% url 'editar_treino' treino.pk %}" class="btn btn-ghost">✏️ Editar</a>
+    <a href="{% url 'deletar_treino' treino.pk %}" class="btn btn-danger">🗑 Deletar</a>
+    <a href="{% url 'lista_treinos' %}" class="btn btn-ghost">← Voltar</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">Informações do Treino</div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+            <div>
+                <div style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Esporte</div>
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700;">{{ treino.get_esporte_display }}</div>
+            </div>
+            <div>
+                <div style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Data</div>
+                <div style="font-size:16px;">{{ treino.data|date:"d \d\e F \d\e Y" }}</div>
+            </div>
+            <div>
+                <div style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Duração</div>
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:800; color:var(--accent);">
+                    {{ treino.duracao_min }}<span style="font-size:16px; color:var(--text-muted);"> min</span>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Intensidade</div>
+                <span class="badge badge-{{ treino.intensidade }}" style="font-size:13px; padding:5px 14px;">{{ treino.get_intensidade_display }}</span>
+            </div>
+            {% if treino.observacoes %}
+            <div>
+                <div style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Observações</div>
+                <div style="font-size:14px; color:var(--text-muted); line-height:1.6;">{{ treino.observacoes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Métricas Registradas</div>
+
+        {% if metricas %}
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            {% for m in metricas %}
+            <div style="background:var(--bg3); border-radius:8px; padding:16px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:13px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">{{ m.nome }}</div>
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700; color:var(--accent);">
+                    {{ m.valor }}<span style="font-size:14px; color:var(--text-muted); margin-left:4px;">{{ m.unidade }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="color:var(--text-muted); font-size:14px; text-align:center; padding:30px 0;">
+            Nenhuma métrica registrada para este treino.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

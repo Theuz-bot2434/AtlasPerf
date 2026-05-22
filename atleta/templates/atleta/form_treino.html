@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'lista_treinos' %}" class="btn btn-ghost">← Voltar</a>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+        <!-- Dados do Treino -->
+        <div class="card">
+            <div class="card-title">Dados do Treino</div>
+
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color:var(--accent2); font-size:12px; margin-top:4px;">{{ field.errors.0 }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Métricas -->
+        <div class="card">
+            <div class="card-title">Métricas de Performance</div>
+            <div style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+                Adicione dados quantitativos do treino (distância, peso, ritmo, etc.)
+            </div>
+
+            {{ formset.management_form }}
+
+            {% for mform in formset %}
+            <div class="metrica-form" style="background:var(--bg3); border-radius:8px; padding:16px; margin-bottom:12px; border:1px solid var(--border);">
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <div class="form-group" style="flex:2; min-width:120px; margin-bottom:8px;">
+                        <label class="form-label">Métrica</label>
+                        {{ mform.nome }}
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:80px; margin-bottom:8px;">
+                        <label class="form-label">Valor</label>
+                        {{ mform.valor }}
+                    </div>
+                    <div class="form-group" style="flex:1; min-width:80px; margin-bottom:8px;">
+                        <label class="form-label">Unidade</label>
+                        {{ mform.unidade }}
+                    </div>
+                </div>
+                {% if mform.instance.pk %}
+                <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+                    {{ mform.DELETE }}
+                    <label style="font-size:12px; color:var(--accent2);">Remover esta métrica</label>
+                </div>
+                {% endif %}
+                {% for field in mform.hidden_fields %}{{ field }}{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <a href="{% url 'lista_treinos' %}" class="btn btn-ghost">Cancelar</a>
+        <button type="submit" class="btn btn-primary">💾 {{ acao }} Treino</button>
+    </div>
+</form>
+{% endblock %}
